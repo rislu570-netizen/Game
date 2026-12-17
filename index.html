@@ -1,0 +1,94 @@
+<!DOCTYPE html> <html lang="vi"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Phàm Nhân Tu Tiên - Offline RPG</title> <style> :root { --bg: #0b0f19; --panel: #111827; --border: #1f2937; --text: #f3f4f6; --muted: #9ca3af; --primary: #3b82f6; --primary-hover: #2563eb; --accent: #8b5cf6; --gold: #f59e0b; --danger: #ef4444; --success: #10b981; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 15px; } header { text-align: center; margin-bottom: 15px; } header h1 { color: var(--gold); font-size: 1.8rem; text-shadow: 0 0 10px rgba(245, 158, 11, 0.3); } header p { color: var(--muted); font-size: 0.9rem; } .game-container { display: grid; grid-template-columns: 300px 1fr; gap: 15px; width: 100%; max-width: 1050px; } @media (max-width: 850px) { .game-container { grid-template-columns: 1fr; } } .panel { background-color: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); } .panel h2 { font-size: 1.1rem; margin-bottom: 12px; border-bottom: 2px solid var(--border); padding-bottom: 6px; color: var(--accent); } .stats-box div { margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 0.95rem; } .stats-box span { font-weight: 600; } .progress-bar-container { background: var(--border); border-radius: 6px; height: 14px; width: 100%; overflow: hidden; margin-top: 5px; position: relative; } .progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; width: 0%; transition: width 0.3s ease; } .progress-text { position: absolute; width: 100%; text-align: center; font-size: 10px; line-height: 14px; top: 0; left: 0; color: #fff; text-shadow: 0 0 2px #000; } .btn { background-color: var(--primary); color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; margin-top: 8px; transition: background 0.2s, transform 0.1s; } .btn:hover { background-color: var(--primary-hover); } .btn:active { transform: scale(0.98); } .btn-gold { background-color: var(--gold); color: #000; } .btn-gold:hover { background-color: #d97706; } .btn-danger { background-color: var(--danger); } .btn-danger:hover { background-color: #dc2626; } .btn-success { background-color: var(--success); } .btn-success:hover { background-color: #059669; }
+        
+        .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; } .log-box { background-color: var(--bg); border: 1px solid var(--border); border-radius: 8px; height: 160px; overflow-y: auto; padding: 10px; font-size: 0.8rem; font-family: monospace; display: flex; flex-direction: column; gap: 4px; margin-top: 12px; } .log-item { color: var(--muted); } .log-success { color: var(--success); } .log-danger { color: var(--danger); } .log-gold { color: var(--gold); }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 12px; } .tab-btn { flex: 1; background: var(--border); border: none; padding: 8px 4px; color: var(--muted); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; } .tab-btn.active { background: var(--accent); color: white; } .tab-content { display: none; } .tab-content.active { display: block; }
+        
+        .map-list { display: flex; flex-direction: column; gap: 10px; } .map-card { background: var(--bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; } .map-card.locked { opacity: 0.5; }
+        
+        .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; } .item-card { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 6px; text-align: center; font-size: 0.85rem; } </style> </head> <body>
+
+    <header> <h1>Phàm Nhân Tu Tiên</h1> <p>10 Cảnh Giới — Chơi Ngoại Tuyến (Offline)</p> </header>
+
+    <div class="game-container"> <!-- Cột Trái --> <div class="panel stats-box"> <h2>Đạo Hiệu: <span id="playerName" style="color:var(--gold)">Hàn Lập</span></h2> <div>Cảnh Giới: <span id="realmName" style="color:var(--accent)">Luyện Khí Tầng 1</span></div>
+            
+            <div style="margin-top: 12px;"> <div style="justify-content: space-between; display:flex;"> <span>Tu Vi (EXP):</span> <span id="expText">0 / 100</span> </div> <div class="progress-bar-container"> <div class="progress-bar" id="expBar"></div> <div class="progress-text" id="expPercent">0%</div> </div> </div>
+
+            <div style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px;"> <div>Sinh Lực (HP): <span id="hpText" style="color:var(--danger)">100/100</span></div> <div>Công Kích: <span id="atkText">15</span></div> <div>Phòng Thủ: <span id="defText">5</span></div> <div>Linh Thạch: <span id="spiritText" style="color:var(--gold)">50 🪨</span></div> </div>
+
+            <button class="btn btn-gold" onclick="breakthrough()" style="margin-top: 15px;">ĐỘT PHÁ CẢNH GIỚI</button> <button class="btn btn-danger" onclick="resetGame()" style="margin-top: 8px; font-size: 0.8rem; padding: 6px;">Đầu Thai Lại (Reset)</button> </div>
+
+        <!-- Cột Phải --> <div class="panel"> <div class="tabs"> <button class="tab-btn active" onclick="switchTab('cultivate', event)">Tu Luyện</button> <button class="tab-btn" onclick="switchTab('adventure', event)">Thám Hiểm</button> <button class="tab-btn" onclick="switchTab('inventory', event)">Túi Đồ</button> <button class="tab-btn" onclick="switchTab('alchemy', event)">Đan Dược</button> </div>
+
+            <!-- Tab Tu Luyện --> <div id="tab-cultivate" class="tab-content active"> <p>Khổ tu tĩnh tâm, hấp thu linh khí trời đất để tăng trưởng tu vi.</p> <div class="actions-grid"> <button class="btn" onclick="meditate()">Bế Quan Tu Luyện</button> <button class="btn btn-success" onclick="gatherHerb()">Hái Dược Thảo</button> </div>
+                
+                <h3 style="margin-top: 15px; font-size: 0.95rem; color: var(--muted);">Nhật Ký Tu Tiên</h3> <div class="log-box" id="logBox"> <div class="log-item">Chào mừng đạo hữu bước chân vào con đường tu tiên...</div> </div> </div>
+
+            <!-- Tab Thám Hiểm --> <div id="tab-adventure" class="tab-content"> <p>Khám phá các bí cảnh, tiêu diệt yêu thú để cướp đoạt tài nguyên.</p> <div class="map-list" id="mapList" style="margin-top: 12px;"></div> </div>
+
+            <!-- Tab Túi Đồ --> <div id="tab-inventory" class="tab-content"> <p>Nơi chứa các tài nguyên, thảo dược và bảo vật thu thập được.</p> <div class="inventory-grid" id="inventoryGrid" style="margin-top: 12px;"></div> </div>
+
+            <!-- Tab Đan Dược --> <div id="tab-alchemy" class="tab-content"> <p>Luyện chế đan dược từ thảo dược giúp tăng nhanh tu vi và đột phá.</p> <div style="margin-top: 12px;" id="alchemyList"> <div class="map-card"> <div> <strong>Tụ Khí Đan</strong><br> <small style="color:var(--muted)">Nguyên liệu: 3 Thảo Dược</small> </div> <button class="btn btn-gold" style="width: auto; margin:0;" onclick="craftPill('tuKhiDan')">Luyện Chế</button> </div> </div> </div> </div> </div>
+
+<script> // 10 Cảnh Giới Tu Tiên const realms = [ { name: "Luyện Khí Tầng", maxExp: 100, hp: 100, atk: 15, def: 5 }, { name: "Trúc Cơ Kỳ", maxExp: 500, hp: 300, atk: 45, def: 20 }, { name: "Kết Đan Kỳ", maxExp: 2000, hp: 1000, atk: 150, def: 70 }, { name: "Nguyên Anh Kỳ", maxExp: 8000, hp: 4000, atk: 500, def: 250 }, { name: "Hóa Thần Kỳ", maxExp: 30000, hp: 15000, atk: 1800, def: 900 }, { name: "Luyện Hư Kỳ", maxExp: 100000, hp: 50000, atk: 6000, def: 3000 }, { name: "Hợp Thể Kỳ", maxExp: 350000, hp: 180000, atk: 20000, def: 10000 }, { name: "Đại Thừa Kỳ", maxExp: 1200000, hp: 600000, atk: 70000, def: 35000 }, { name: "Độ Kiếp Kỳ", maxExp: 5000000, hp: 2000000, atk: 250000, def: 120000 }, { name: "Chân Tiên", maxExp: 99999999, hp: 10000000, atk: 1000000, def: 500000 } ];
+
+    // 10 Bản Bản/Bí Cảnh tương ứng 10 cấp const maps = [ { id: 0, name: "Thanh Ngưu Sơn", reqRealm: 0, monster: "Dã Lang", hp: 80, atk: 12, rewardExp: 30, rewardSpirit: 10 }, { id: 1, name: "Huyết Sắc Cốc", reqRealm: 1, monster: "Huyết Yểm Thú", hp: 250, atk: 40, rewardExp: 120, rewardSpirit: 40 }, { id: 2, name: "Hư Thiên Đảo", reqRealm: 2, monster: "Giao Long Tàn Hồn", hp: 900, atk: 130, rewardExp: 500, rewardSpirit: 150 }, { id: 3, name: "Loạn Sái Hải", reqRealm: 3, monster: "Yêu Tộc Trưởng Lão", hp: 3500, atk: 450, rewardExp: 2000, rewardSpirit: 600 }, { id: 4, name: "Côn Ngô Sơn", reqRealm: 4, monster: "Thượng Cổ Hung Thú", hp: 12000, atk: 1600, rewardExp: 8000, rewardSpirit: 2500 }, { id: 5, name: "Chân Tiên Điện", reqRealm: 5, monster: "Thiên Binh Phản Lệ", hp: 45000, atk: 6500, rewardExp: 30000, rewardSpirit: 10000 }, { id: 6, name: "Linh Giới Thâm Uyên", reqRealm: 6, monster: "Chân Ma Chi Hồn", hp: 150000, atk: 22000, rewardExp: 100000, rewardSpirit: 35000 }, { id: 7, name: "Hỗn Độn Bí Cảnh", reqRealm: 7, monster: "Hỗn Độn Thú", hp: 500000, atk: 75000, rewardExp: 350000, rewardSpirit: 120000 }, { id: 8, name: "Lôi Kiếp Đài", reqRealm: 8, monster: "Cửu Tiêu Thần Lôi", hp: 2000000, atk: 280000, rewardExp: 1500000, rewardSpirit: 500000 }, { id: 9, name: "Đỉnh Cao Tiên Giới", reqRealm: 9, monster: "Tiên Tôn Vô Thượng", hp: 10000000, atk: 1200000, rewardExp: 5000000, rewardSpirit: 2000000 } ];
+
+    let player = { name: "Hàn Lập", realmIndex: 0, subLevel: 1, exp: 0, hp: 100, maxHp: 100, atk: 15, def: 5, spiritStones: 50, inventory: { herb: 5, tuKhiDan: 2 } };
+
+    function loadGame() { const saved = localStorage.getItem('phaNhanTuTienSave'); if (saved) { try { player = JSON.parse(saved); } catch(e) {} } updateUI(); renderMaps(); renderInventory(); }
+
+    function saveGame() { localStorage.setItem('phaNhanTuTienSave', JSON.stringify(player)); }
+
+    function resetGame() { if(confirm("Đạo hữu có chắc muốn đầu thai lại từ đầu? Mọi tu vi sẽ tiêu tan!")) { localStorage.removeItem('phaNhanTuTienSave'); location.reload(); } }
+
+    function log(message, type = '') { const box = document.getElementById('logBox'); const div = document.createElement('div'); div.className = `log-item ${type}`; div.innerText = `[${new Date().toLocaleTimeString()}] ${message}`; box.prepend(div); }
+
+    function updateUI() { let currentRealm = realms[player.realmIndex]; let realmText = currentRealm.name; if(player.realmIndex < 9) realmText += ` Tầng ${player.subLevel}`; else realmText = currentRealm.name;
+
+        document.getElementById('realmName').innerText = realmText;
+        
+        let maxExp = currentRealm.maxExp; let percent = Math.min(100, Math.floor((player.exp / maxExp) * 100)); document.getElementById('expText').innerText = `${player.exp} / ${maxExp}`; document.getElementById('expBar').style.width = `${percent}%`; document.getElementById('expPercent').innerText = `${percent}%`;
+
+        document.getElementById('hpText').innerText = `${player.hp}/${player.maxHp}`; document.getElementById('atkText').innerText = player.atk; document.getElementById('defText').innerText = player.def; document.getElementById('spiritText').innerText = `${player.spiritStones} 🪨`;
+        
+        saveGame(); }
+
+    function meditate() { let gain = 10 + player.realmIndex * 25; player.exp += gain; log(`Đạo hữu bế quan hấp thu linh khí, nhận được ${gain} Tu Vi.`, 'log-success');
+        
+        let currentRealm = realms[player.realmIndex]; if(player.exp >= currentRealm.maxExp && player.realmIndex < 9) { log(`Tu vi đã viên mãn! Đạo hữu có thể tiến hành Đột Phá Cảnh Giới!`, 'log-gold'); } updateUI(); }
+
+    function gatherHerb() { let count = Math.floor(Math.random() * 2) + 1; player.inventory.herb = (player.inventory.herb || 0) + count; log(`Đạo hữu hái được ${count} cây Thảo Dược.`); renderInventory(); updateUI(); }
+
+    function breakthrough() { if(player.realmIndex >= 9) { log(`Đạo hữu đã đạt đến đỉnh cao Chân Tiên, vô địch thiên hạ!`, 'log-gold'); return; }
+
+        let currentRealm = realms[player.realmIndex]; if(player.exp < currentRealm.maxExp) { log(`Tu vi chưa đủ để đột phá cảnh giới!`, 'log-danger'); return; }
+
+        if(player.realmIndex === 0 && player.subLevel < 9) { player.subLevel++; player.exp = 0; player.maxHp += 30; player.hp = player.maxHp; player.atk += 8; player.def += 3; log(`Chúc mừng! Đột phá thành công lên Luyện Khí Tầng ${player.subLevel}!`, 'log-success'); } else { player.realmIndex++; player.subLevel = 1; player.exp = 0; let newR = realms[player.realmIndex]; player.maxHp = newR.hp; player.hp = newR.hp; player.atk = newR.atk; player.def = newR.def; log(`THIÊN KIẾP GIÁNG LÂM! Đạo hữu đã thành công bước vào ${newR.name}!`, 'log-gold'); renderMaps(); } updateUI(); }
+
+    function switchTab(tabId, evt) { document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById(`tab-${tabId}`).classList.add('active'); evt.currentTarget.classList.add('active'); }
+
+    function renderMaps() { const list = document.getElementById('mapList'); list.innerHTML = ''; maps.forEach(m => { let isLocked = player.realmIndex < m.reqRealm; let card = document.createElement('div'); card.className = `map-card ${isLocked ? 'locked' : ''}`; card.innerHTML = ` <div> <strong>${m.name}</strong><br> <small style="color:var(--muted)">Yêu thú: ${m.monster} (HP: ${m.hp})</small> </div> <button class="btn ${isLocked ? '' : 'btn-success'}" style="width:auto; margin:0;" ${isLocked ? 'disabled' : ''} onclick="fight(${m.id})">
+                    ${isLocked ? 'Cần Cảnh Giới Cao' : 'Khiêu Chiến'} </button>
+            `; list.appendChild(card); }); }
+
+    function fight(mapId) { let m = maps[mapId]; log(`Đạo hữu bước vào ${m.name}, chạm trán ${m.monster}!`);
+        
+        let mHp = m.hp; let pHp = player.hp;
+        
+        while(mHp > 0 && pHp > 0) { let dmgToMonster = Math.max(1, player.atk - Math.floor(m.atk * 0.15)); mHp -= dmgToMonster; if(mHp <= 0) break;
+
+            let dmgToPlayer = Math.max(1, m.atk - player.def); pHp -= dmgToPlayer; }
+
+        if(pHp > 0) { player.hp = pHp; player.exp += m.rewardExp; player.spiritStones += m.rewardSpirit; log(`Tiêu diệt ${m.monster}! Nhận ${m.rewardExp} Tu Vi và ${m.rewardSpirit} Linh Thạch.`, 'log-success'); } else { player.hp = Math.floor(player.maxHp * 0.2); log(`Đạo hữu bị ${m.monster} đánh trọng thương, phải trốn về tông môn!`, 'log-danger'); } updateUI(); }
+
+    function renderInventory() { const grid = document.getElementById('inventoryGrid'); grid.innerHTML = ` <div class="item-card">🌿 Thảo Dược<br><b>${player.inventory.herb || 0}</b></div> <div class="item-card">💊 Tụ Khí Đan<br><b>${player.inventory.tuKhiDan || 0}</b></div>
+        `; }
+
+    function craftPill(type) { if(type === 'tuKhiDan') { if((player.inventory.herb || 0) >= 3) { player.inventory.herb -= 3; player.inventory.tuKhiDan = (player.inventory.tuKhiDan || 0) + 1; log(`Luyện chế thành công 1 viên Tụ Khí Đan!`, 'log-success'); renderInventory(); saveGame(); } else { log(`Không đủ Thảo Dược (Cần 3 cây)!`, 'log-danger'); } } }
+
+    loadGame(); </script>
+
+</body> </html>
